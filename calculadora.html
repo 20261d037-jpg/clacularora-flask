@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Pro - HTML & JS</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #1e1e2f, #111119); 
+            margin: 0; 
+        }
+        .calculator { 
+            background: #22252d; 
+            padding: 25px; 
+            border-radius: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            width: 340px; 
+        }
+        .screen { 
+            width: 100%; 
+            height: 70px; 
+            background-color: #2a2d36; 
+            border: none; 
+            border-radius: 15px; 
+            color: #ffffff; 
+            text-align: right; 
+            padding: 15px; 
+            font-size: 32px; 
+            box-sizing: border-box; 
+            margin-bottom: 20px; 
+            font-weight: bold; 
+            overflow-x: auto; 
+        }
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 12px; 
+        }
+        button { 
+            border: none; 
+            padding: 20px; 
+            font-size: 20px; 
+            font-weight: bold; 
+            border-radius: 16px; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        button:active { 
+            transform: scale(0.95); 
+        }
+        .num { 
+            background-color: #292d36; 
+            color: #ffffff; 
+        }
+        .num:hover { 
+            background-color: #353942; 
+        }
+        .op { 
+            background-color: #272b33; 
+            color: #26e6b4; 
+        }
+        .op:hover { 
+            background-color: #313640; 
+            color: #3ff1c6; 
+        }
+        .func { 
+            background-color: #272b33; 
+            color: #ff5e5e; 
+        }
+        .func:hover { 
+            background-color: #313640; 
+        }
+        .equal { 
+            grid-column: span 2; 
+            background: linear-gradient(135deg, #26e6b4, #00bfa5); 
+            color: #17181a; 
+        }
+        .equal:hover { 
+            opacity: 0.9; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <!-- Pantalla de la calculadora -->
+        <input type="text" class="screen" id="display" value="0" readonly>
+        
+        <!-- Cuadrícula de botones -->
+        <div class="grid">
+            <button type="button" class="func" onclick="clearScreen()">C</button>
+            <button type="button" class="op" onclick="calculateSqrt()">√</button>
+            <button type="button" class="op" onclick="calculatePow()">x²</button>
+            <button type="button" class="op" onclick="appendOp('/')">/</button>
+
+            <button type="button" class="num" onclick="appendNum('7')">7</button>
+            <button type="button" class="num" onclick="appendNum('8')">8</button>
+            <button type="button" class="num" onclick="appendNum('9')">9</button>
+            <button type="button" class="op" onclick="appendOp('*')">*</button>
+
+            <button type="button" class="num" onclick="appendNum('4')">4</button>
+            <button type="button" class="num" onclick="appendNum('5')">5</button>
+            <button type="button" class="num" onclick="appendNum('6')">6</button>
+            <button type="button" class="op" onclick="appendOp('-')">-</button>
+
+            <button type="button" class="num" onclick="appendNum('1')">1</button>
+            <button type="button" class="num" onclick="appendNum('2')">2</button>
+            <button type="button" class="num" onclick="appendNum('3')">3</button>
+            <button type="button" class="op" onclick="appendOp('+')">+</button>
+
+            <button type="button" class="num" onclick="appendNum('0')">0</button>
+            <button type="button" class="num" onclick="appendNum('.')">.</button>
+            <button type="button" class="equal" onclick="calculateResult()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+
+        // Limpia la pantalla
+        function clearScreen() {
+            display.value = "0";
+        }
+
+        // Agrega números y puntos
+        function appendNum(val) {
+            if (display.value === "0" || display.value === "Error") {
+                display.value = val;
+            } else {
+                display.value += val;
+            }
+        }
+
+        // Agrega operadores
+        function appendOp(op) {
+            if (display.value === "Error") {
+                display.value = "0" + op;
+            } else {
+                display.value += op;
+            }
+        }
+
+        // Calcula la raíz cuadrada
+        function calculateSqrt() {
+            try {
+                let currentExpr = eval(display.value);
+                if (currentExpr < 0) throw new Error();
+                let res = Math.sqrt(currentExpr);
+                formatResult(res);
+            } catch (e) {
+                display.value = "Error";
+            }
+        }
+
+        // Calcula la potencia al cuadrado
+        function calculatePow() {
+            try {
+                let res = Math.pow(eval(display.value), 2);
+                formatResult(res);
+            } catch (e) {
+                display.value = "Error";
+            }
+        }
+
+        // Evalúa la operación completa al presionar '='
+        function calculateResult() {
+            try {
+                let res = eval(display.value);
+                if (res === Infinity || res === -Infinity) {
+                    display.value = "Error"; // Captura división por cero explícita
+                } else {
+                    formatResult(res);
+                }
+            } catch (e) {
+                display.value = "Error";
+            }
+        }
+
+        // Da formato al resultado eliminando decimales innecesarios
+        function formatResult(res) {
+            if (Number.isInteger(res)) {
+                display.value = res;
+            } else {
+                display.value = parseFloat(res.toFixed(4));
+            }
+        }
+    </script>
+</body>
+</html>
